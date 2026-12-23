@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pistachio Mod Docs</title>
+<meta name="g4l4x7m0dz" content="Documentation for making mods for Pistachio, a Frida-based mod loader. Covers the mod folder layout, the manifest file with a live manifest builder, status colours, a Python launcher template, packaging a zip, a pre-release checklist and troubleshooting. Cream and brown shell-themed docs page, similar to a developer quickstart guide.">
+<style>
+:root{--bg:#F4EBDD;--card:#fbf6ec;--ink:#2B2118;--mut:#6d5a49;--line:#D9C7A5;--acc:#8A5A3C;--acc2:#B98A5E;--code:#2B2118;--codeink:#F4EBDD;--onacc:#fff7ec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#211810;--card:#2B2118;--ink:#F4EBDD;--mut:#bba98f;--line:#4a3a2b;--acc:#B98A5E;--acc2:#8A5A3C;--code:#17110b;--codeink:#F4EBDD;--onacc:#1c130c}}
+:root[data-theme="dark"]{--bg:#211810;--card:#2B2118;--ink:#F4EBDD;--mut:#bba98f;--line:#4a3a2b;--acc:#B98A5E;--acc2:#8A5A3C;--code:#17110b;--codeink:#F4EBDD;--onacc:#1c130c}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Nunito","Segoe UI",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 18px 70px}
+h1{font-size:clamp(2rem,6vw,3rem);line-height:1.1;margin:.2em 0}
+h2{margin:2.2em 0 .4em;font-size:1.5rem}
+h2 span{color:var(--acc)}
+p{margin:.5em 0}
+.mut{color:var(--mut)}
+code{font:.88em Consolas,"Cascadia Mono",monospace;background:color-mix(in srgb,var(--acc) 16%,transparent);padding:.1em .4em;border-radius:6px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+nav a{padding:6px 14px;border:1px solid var(--line);border-radius:99px;color:var(--ink);text-decoration:none;font-size:.9rem;background:var(--card)}
+nav a:hover{border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:14px 0}
+.tip{border-left:4px solid var(--acc);border-radius:6px 14px 14px 6px;background:var(--card);padding:10px 16px;margin:14px 0}
+.pre{position:relative;margin:12px 0}
+pre{margin:0;background:var(--code);color:var(--codeink);border-radius:14px;padding:16px;overflow-x:auto;font:13px/1.55 Consolas,"Cascadia Mono",monospace}
+.cp{position:absolute;top:8px;right:8px;border:1px solid var(--acc2);background:transparent;color:var(--codeink);border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer}
+.cp:hover{background:var(--acc2)}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:12px 0}
+ol.steps li{counter-increment:s;position:relative;padding:4px 0 10px 46px}
+ol.steps li:before{content:counter(s);position:absolute;left:0;top:2px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;font-weight:800}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:.8rem;color:var(--mut);margin:10px 0 3px;font-weight:700}
+input,select{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border:1px solid var(--c);color:var(--ink);background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:99px;padding:5px 14px;font:inherit;font-weight:700;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--c);color:#111}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}
+.prev{display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.tile{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:1.3rem;color:#F4EBDD;background:linear-gradient(135deg,#4a2f1e,#8A5A3C)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 12px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width .25s}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.ck input{width:18px;height:18px;margin-top:4px;accent-color:var(--acc)}
+.ck input:checked+span{text-decoration:line-through;color:var(--mut)}
+details{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:8px 0;padding:2px 16px}
+summary{cursor:pointer;font-weight:700;padding:10px 0}
+details[open] summary{color:var(--acc)}
+footer{margin-top:50px;text-align:center;color:var(--mut);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<div style="font-size:2.6rem">🥜</div>
+<h1>Make a mod for <span style="color:var(--acc)">Pistachio</span></h1>
+<p class="mut">A mod is a folder, a small JSON file and a Python script that talks to Frida. You can have your first one running in about five minutes.</p>
+<nav><a href="#quick">Quickstart</a><a href="#layout">Folder layout</a><a href="#manifest">Manifest</a><a href="#status">Status</a><a href="#launcher">Launcher</a><a href="#ship">Ship it</a><a href="#fix">Troubleshooting</a></nav>
+
+<h2 id="quick">Five-minute <span>quickstart</span></h2>
+<ol class="steps">
+<li><b>Install Frida</b> into the Python that Pistachio runs mods with.<div class="pre"><pre id="c1">pip install frida</pre><button class="cp" data-t="c1">Copy</button></div></li>
+<li><b>Make a folder</b> inside Pistachio’s <code>games</code> folder, for example <code>games/my-mod</code>. The folder name becomes the mod’s id.</li>
+<li><b>Add a manifest.</b> Use the builder below and save the result as <code>pistachiomanifest.json</code>.</li>
+<li><b>Add a launcher.</b> Copy the template from the Launcher section into <code>mod.py</code>.</li>
+<li><b>Start the game, open Pistachio, pick your mod and press Inject.</b> Turn on developer mode to watch the console.</li>
+</ol>
+<div class="tip">Coming from Aphelion? The manifest was renamed from <code>aphelionmanifest.json</code> to <code>pistachiomanifest.json</code>, so rename it in older mods.</div>
+
+<h2 id="layout">Folder <span>layout</span></h2>
+<div class="card"><pre style="background:none;color:var(--ink);padding:0">Pistachio/
+├─ main.pyw
+├─ settings.json
+└─ games/
+   └─ my-mod/
+      ├─ pistachiomanifest.json   (required)
+      ├─ mod.py                  (your launcher)
+      ├─ banner.png              (optional, big image)
+      └─ icon.png                (optional, list thumbnail)</pre></div>
+<p class="mut">Pistachio only looks one level deep. A folder without a manifest is ignored, and a manifest with broken JSON shows up as a “Bad manifest” error instead of crashing the loader.</p>
+
+<h2 id="manifest">The <span>manifest</span></h2>
+<div class="card tbl"><table>
+<tr><th>Field</th><th>What it does</th><th>Default</th></tr>
+<tr><td><code>name</code></td><td>Title shown in the mod list and banner</td><td>folder name</td></tr>
+<tr><td><code>launcher</code></td><td>Script Pistachio runs when you press Inject</td><td><code>mod.py</code></td></tr>
+<tr><td><code>description</code></td><td>Text under the banner</td><td>“No description provided.”</td></tr>
+<tr><td><code>status</code></td><td>Coloured badge, see Status below</td><td>Unknown</td></tr>
+<tr><td><code>version</code>, <code>author</code></td><td>Shown in the info row</td><td>blank</td></tr>
+<tr><td><code>tags</code></td><td>List of short labels, like <code>["menu","online"]</code></td><td>none</td></tr>
+<tr><td><code>screenshot</code></td><td>Banner image, path relative to the mod folder</td><td>none</td></tr>
+<tr><td><code>thumbnail</code></td><td>List icon, falls back to the screenshot, then to a letter tile</td><td>none</td></tr>
+</table></div>
+
+<div class="card">
+<b>Try it: manifest builder</b>
+<div class="grid"><div>
+<label for="f-id">Folder name</label><input id="f-id" value="my-mod">
+<label for="f-name">Name</label><input id="f-name" value="My First Mod">
+<label for="f-author">Author</label><input id="f-author" value="you">
+<label for="f-ver">Version</label><input id="f-ver" value="1.0.0">
+</div><div>
+<label for="f-status">Status</label><select id="f-status"><option>Working</option><option>W.I.P.</option><option>Outdated</option><option>Broken</option></select>
+<label for="f-tags">Tags (comma separated)</label><input id="f-tags" value="menu, online">
+<label for="f-desc">Description</label><input id="f-desc" value="Adds a handy overlay to my favourite game.">
+<label for="f-launch">Launcher</label><input id="f-launch" value="mod.py">
+</div></div>
+<div class="prev"><div class="tile" id="p-tile">M</div><div><b id="p-name"></b><div class="mut" id="p-sub"></div></div></div>
+<div class="pre"><pre id="out"></pre><button class="cp" data-t="out">Copy</button></div>
+<div class="mut" style="font-size:.85rem">Save this as <code id="p-path"></code></div>
+</div>
+
+<h2 id="status"><span>Status</span> colours</h2>
+<p>Pistachio colours the badge from the word you use. Case, spaces and dots are ignored, so <code>W.I.P.</code> and <code>wip</code> are the same. Tap a chip to see which words it recognises.</p>
+<div class="chips" id="chips"></div>
+<div class="card" id="chipinfo"></div>
+<p class="mut">Anything it doesn’t recognise shows as grey. When a game patch breaks your mod, flip it to Outdated or Broken and players will know it’s being looked at.</p>
+
+<h2 id="launcher">The <span>launcher</span></h2>
+<p>Pistachio runs <code>python your-launcher</code> with the mod folder as the working directory. Everything you <code>print</code> appears in the developer console, and Stop ends the process. This template attaches to a game, loads a Frida script and stays alive until you stop it or the game closes.</p>
+<div class="pre"><pre id="mod">import sys
+import threading
+import frida
+
+TARGET = "Game.exe"   # the process name from Task Manager
+
+JS = """
+send("loaded, " + Process.enumerateModules().length + " modules in the process");
+"""
+
+def on_message(message, data):
+    if message["type"] == "send":
+        print(message["payload"])
+    elif message["type"] == "error":
+        print(message["stack"])
+
+try:
+    session = frida.attach(TARGET)
+except frida.ProcessNotFoundError:
+    print(TARGET + " isn't running. Start the game first, then press Inject.")
+    sys.exit(1)
+
+done = threading.Event()
+session.on("detached", lambda reason, crash=None: done.set())
+
+script = session.create_script(JS)
+script.on("message", on_message)
+script.load()
+print("Mod loaded. Press Stop in Pistachio to unload.")
+
+done.wait()   # keeps the mod alive; the game closing ends it
+</pre><button class="cp" data-t="mod">Copy</button></div>
+<div class="tip"><b>Keep it running.</b> Pistachio closes the script’s input, so <code>input()</code> won’t wait for you. If your script ends, the mod shows “Finished”. That’s why the template waits on an event.</div>
+<div class="tip"><b>Which Python?</b> Pistachio uses the <code>pythonCommand</code> value in <code>settings.json</code>. Frida has to be installed for that exact Python.</div>
+
+<h2 id="ship"><span>Ship</span> it</h2>
+<p>Zip the mod so <code>pistachiomanifest.json</code> is at the top, or inside one folder. Players drag the zip onto Pistachio or use Add mod. Pistachio asks before overwriting an existing mod and refuses zips with unsafe paths.</p>
+<div class="card"><b>Before you share it</b>
+<div class="bar"><i id="bar"></i></div><div id="cl"></div><div class="mut" id="clmsg" style="margin-top:6px"></div></div>
+
+<h2 id="fix">Trouble<span>shooting</span></h2>
+<details><summary>My mod doesn’t show in the list</summary>The folder must sit directly in <code>games</code> and contain a file named exactly <code>pistachiomanifest.json</code>. If the JSON is broken (a trailing comma is the usual cause), the loader reports a bad manifest.</details>
+<details><summary>“Launcher file not found”</summary>The <code>launcher</code> value has to match the script’s filename, including capitals and the extension.</details>
+<details><summary>It starts, then instantly says Finished</summary>The script ended. Make it wait, as in the template. Also check the console for an error just before it exited.</details>
+<details><summary>“No module named frida”</summary>Run <code>pip install frida</code> with the same Python as <code>pythonCommand</code> in <code>settings.json</code>.</details>
+<details><summary>“isn’t running” or process not found</summary>Start the game first, and make sure <code>TARGET</code> matches the process name exactly.</details>
+<details><summary>My badge is grey</summary>The status word isn’t one Pistachio knows. Use one of the words from the Status section.</details>
+<details><summary>The zip says it isn’t a valid mod</summary>There’s no <code>pistachiomanifest.json</code> in it, or it’s buried more than a folder or two deep. Re-zip from inside the mod folder.</details>
+
+<footer>🥜Questions? Ask in the Discord. (https://discord.gg/ywZJadx3Cv)</footer>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function copy(id,btn){var t=$(id).textContent,done=function(){btn.textContent="Copied";setTimeout(function(){btn.textContent="Copy"},1200)};
+try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}
+function fb(){try{var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();done()}catch(e){}}}
+document.querySelectorAll(".cp").forEach(function(b){b.onclick=function(){copy(b.dataset.t,b)}});
+
+var S=[["Working","#22c55e","working, stable, online, ok, safe, undetected"],["W.I.P.","#4c8dff","wip, work in progress, in progress, development, indev, beta, testing, experimental"],["Outdated","#f5c542","outdated, updating, needs update, unstable, maintenance"],["Broken","#ef4444","broken, patched, detected, offline, down, deprecated, dead"]];
+var chips=$("chips"),info=$("chipinfo");
+function pick(i){chips.querySelectorAll(".chip").forEach(function(c,j){c.setAttribute("aria-pressed",i===j)});
+info.innerHTML='<span class="dot" style="--c:'+S[i][1]+'"></span><b>'+S[i][0]+'</b><div class="mut">Recognised words: '+S[i][2]+'</div>'}
+S.forEach(function(s,i){var b=document.createElement("button");b.className="chip";b.style.setProperty("--c",s[1]);b.textContent=s[0];b.onclick=function(){pick(i)};chips.appendChild(b)});pick(0);
+
+var ids=["f-id","f-name","f-author","f-ver","f-status","f-tags","f-desc","f-launch"];
+function build(){var v={};ids.forEach(function(i){v[i]=$(i).value.trim()});
+var m={name:v["f-name"]||"My Mod",launcher:v["f-launch"]||"mod.py",description:v["f-desc"],status:v["f-status"],version:v["f-ver"],author:v["f-author"],tags:v["f-tags"].split(",").map(function(t){return t.trim()}).filter(Boolean)};
+$("out").textContent=JSON.stringify(m,null,2);
+var s=S.filter(function(x){return x[0]===m.status})[0];
+$("p-tile").textContent=m.name.charAt(0).toUpperCase();$("p-name").textContent=m.name;
+$("p-sub").innerHTML='<span class="dot" style="--c:'+s[1]+'"></span>'+m.status+(m.author?" · by "+m.author:"")+(m.version?" · v"+m.version:"");
+$("p-path").textContent="games/"+(v["f-id"]||"my-mod")+"/pistachiomanifest.json"}
+ids.forEach(function(i){$(i).addEventListener("input",build)});build();
+
+var L=["Works on a clean install of the game","Handles the game not being open yet","Exits cleanly when the game closes","Manifest has name, version, author and a real status","Description says what it changes, and the risks online","Tested the zip by dragging it onto Pistachio","Screenshot or thumbnail added (optional, but it looks great)"],cl=$("cl");
+function upd(){var n=cl.querySelectorAll("input:checked").length;$("bar").style.width=(n/L.length*100)+"%";
+$("clmsg").textContent=n===L.length?"All set. Go share it! 🥜":n+" of "+L.length+" done"}
+L.forEach(function(t){var l=document.createElement("label");l.className="ck";l.innerHTML='<input type="checkbox"><span></span>';l.querySelector("span").textContent=t;l.querySelector("input").onchange=upd;cl.appendChild(l)});upd();
+})();
+</script>
+</body>
+</html>
